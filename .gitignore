@@ -7,3 +7,11 @@ __pycache__/
 htmlcov/
 *.py[cod]
 .coverage
+
+# Archivos auxiliares locales
+Comando  powershell grupo session.txt
+Comando  powershell ultima session.txt
+Comandos Powershaell
+comandos utilizados en el desarrollo.docx
+crud_productos.code-workspace
+estructura_proyecto.txt
