@@ -1,0 +1,156 @@
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Gestión de Productos</title>
+
+    <link rel="stylesheet" href="/web/css/styles.css">
+</head>
+
+<body>
+
+    <header class="header">
+        <h1>Gestión de Productos</h1>
+        <p>CRUD de productos - FastAPI + PostgreSQL</p>
+    </header>
+
+    <main class="container">
+
+        <section class="panel">
+
+            <h2>Datos del producto</h2>
+
+            <form id="producto-form">
+
+                <input
+                    type="hidden"
+                    id="producto-id"
+                >
+
+                <div class="form-group">
+                    <label for="nombre">Nombre</label>
+                    <input
+                        type="text"
+                        id="nombre"
+                        placeholder="Nombre del producto"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="precio">Precio</label>
+                    <input
+                        type="number"
+                        id="precio"
+                        step="0.01"
+                        min="0.01"
+                        placeholder="0.00"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="stock">Stock</label>
+                    <input
+                        type="number"
+                        id="stock"
+                        min="0"
+                        step="1"
+                        placeholder="0"
+                        required
+                    >
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" id="btn-guardar">
+                        Crear producto
+                    </button>
+
+                    <button
+                        type="button"
+                        id="btn-cancelar"
+                        class="secondary"
+                    >
+                        Limpiar
+                    </button>
+                </div>
+
+            </form>
+
+        </section>
+
+
+        <section class="panel">
+
+            <h2>Buscar producto por ID</h2>
+
+            <div class="search-container">
+
+                <input
+                    type="number"
+                    id="buscar-id"
+                    min="1"
+                    placeholder="Introduce el ID"
+                >
+
+                <button type="button" id="btn-buscar">
+                    Buscar
+                </button>
+
+                <button
+                    type="button"
+                    id="btn-mostrar-todos"
+                    class="secondary"
+                >
+                    Mostrar todos
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <section class="panel">
+
+            <h2>Listado de productos</h2>
+
+            <div id="mensaje" class="mensaje"></div>
+
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nombre</th>
+                            <th>Precio</th>
+                            <th>Stock</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="productos-tabla">
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer>
+        <p>CRUD Productos - Arquitectura Hexagonal</p>
+    </footer>
+
+    <script src="/web/js/productos.js"></script>
+
+</body>
+
+</html>
