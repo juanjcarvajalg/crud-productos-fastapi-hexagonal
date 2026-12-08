@@ -2,7 +2,7 @@
 from typing import Generator
 
 from fastapi import Depends, HTTPException, status
-from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
 
 from domain.entities import Usuario, RolUsuario
@@ -11,8 +11,13 @@ from infrastructure.usuario_repo import PostgresUsuarioRepository
 from infrastructure.jwt_token import PyJWTAdapter
 
 
-# Permite recibir el token mediante Authorization: Bearer
-bearer_scheme = HTTPBearer(auto_error=False)
+# Permite recibir el token mediante Authorization: Bearer.
+# Swagger UI usa esta configuración para pedir email y contraseña
+# y obtener el token desde /usuarios/token.
+bearer_scheme = OAuth2PasswordBearer(
+    tokenUrl="/usuarios/token",
+    auto_error=False
+)
 
 
 def get_db() -> Generator[Session, None, None]:
@@ -27,14 +32,12 @@ def get_db() -> Generator[Session, None, None]:
 
 
 def get_current_user(
-    credentials: HTTPAuthorizationCredentials | None = Depends(
-        bearer_scheme
-    ),
+    token: str | None = Depends(bearer_scheme),
     db: Session = Depends(get_db)
 ) -> Usuario:
     """Obtiene el usuario autenticado a partir del JWT."""
 
-    if credentials is None:
+    if token is None:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Se requiere autenticación.",
@@ -44,7 +47,7 @@ def get_current_user(
     jwt_adapter = PyJWTAdapter()
 
     payload = jwt_adapter.verificar_token(
-        credentials.credentials
+        token
     )
 
     if payload is None:

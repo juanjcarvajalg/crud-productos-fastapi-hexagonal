@@ -201,3 +201,81 @@ footer {
         width: 100%;
     }
 }
+
+/* Utilidad para ocultar secciones */
+.oculto {
+    display: none !important;
+}
+
+/* Barra de sesión */
+.barra-sesion {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 15px;
+    font-size: 14px;
+}
+
+.barra-sesion button {
+    margin-right: 0;
+    padding: 7px 14px;
+}
+
+.badge-rol {
+    background-color: #2874a6;
+    color: white;
+    padding: 2px 10px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+/* Tarjeta de acceso */
+.login-card {
+    max-width: 420px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+.tabs button {
+    flex: 1;
+    background-color: #e7edf3;
+    color: #1f3a5f;
+    font-weight: bold;
+    margin-right: 0;
+}
+
+.tabs button:hover {
+    background-color: #1f618d;
+    color: white;
+}
+
+.tabs button.activo {
+    background-color: #1f3a5f;
+    color: white;
+}
+
+.ayuda {
+    display: block;
+    color: #6c757d;
+    font-size: 12px;
+    margin-top: 4px;
+    margin-bottom: 12px;
+}
+
+/* Mensaje informativo */
+.mensaje.info {
+    display: block;
+    background-color: #e8f1f8;
+    color: #1f3a5f;
+    border-left: 4px solid #2874a6;
+}
+

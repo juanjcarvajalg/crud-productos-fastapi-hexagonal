@@ -52,23 +52,12 @@ async function procesarRespuesta(respuesta) {
             return null;
         }
 
-        return await respuesta.json();
+        return await leerJson(respuesta);
     }
 
-    let detalle = `Error HTTP ${respuesta.status}`;
+    const error = await leerJson(respuesta);
 
-    try {
-        const error = await respuesta.json();
-
-        if (error.detail) {
-            detalle = error.detail;
-        }
-
-    } catch {
-        // Se conserva el mensaje HTTP original
-    }
-
-    throw new Error(detalle);
+    throw new Error(extraerDetalle(error, respuesta.status));
 }
 
 
@@ -82,7 +71,7 @@ async function listarProductos() {
 
     try {
 
-        const respuesta = await fetch(API_URL);
+        const respuesta = await fetchAutenticado(API_URL);
 
         const productos = await procesarRespuesta(respuesta);
 
@@ -125,6 +114,9 @@ function mostrarProductosEnTabla(productos) {
         return;
     }
 
+    const sesion = obtenerSesion();
+    const esAdmin = sesion !== null && sesion.rol === "ADMIN";
+
     productos.forEach(producto => {
 
         const fila = document.createElement("tr");
@@ -148,26 +140,33 @@ function mostrarProductosEnTabla(productos) {
         // Acciones
         const celdaAcciones = document.createElement("td");
 
-        const botonEditar = document.createElement("button");
+        if (esAdmin) {
 
-        botonEditar.textContent = "Editar";
-        botonEditar.className = "edit";
+            const botonEditar = document.createElement("button");
 
-        botonEditar.addEventListener("click", () => {
-            cargarProductoEnFormulario(producto);
-        });
+            botonEditar.textContent = "Editar";
+            botonEditar.className = "edit";
 
-        const botonEliminar = document.createElement("button");
+            botonEditar.addEventListener("click", () => {
+                cargarProductoEnFormulario(producto);
+            });
 
-        botonEliminar.textContent = "Eliminar";
-        botonEliminar.className = "danger";
+            const botonEliminar = document.createElement("button");
 
-        botonEliminar.addEventListener("click", () => {
-            eliminarProducto(producto.id);
-        });
+            botonEliminar.textContent = "Eliminar";
+            botonEliminar.className = "danger";
 
-        celdaAcciones.appendChild(botonEditar);
-        celdaAcciones.appendChild(botonEliminar);
+            botonEliminar.addEventListener("click", () => {
+                eliminarProducto(producto.id);
+            });
+
+            celdaAcciones.appendChild(botonEditar);
+            celdaAcciones.appendChild(botonEliminar);
+
+        } else {
+
+            celdaAcciones.textContent = "—";
+        }
 
         // Construir fila
         fila.appendChild(celdaId);
@@ -203,7 +202,7 @@ async function buscarProducto() {
 
     try {
 
-        const respuesta = await fetch(`${API_URL}${id}`);
+        const respuesta = await fetchAutenticado(`${API_URL}${id}`);
 
         const producto = await procesarRespuesta(respuesta);
 
@@ -232,7 +231,7 @@ async function buscarProducto() {
 
 async function crearProducto(datos) {
 
-    const respuesta = await fetch(API_URL, {
+    const respuesta = await fetchAutenticado(API_URL, {
 
         method: "POST",
 
@@ -253,7 +252,7 @@ async function crearProducto(datos) {
 
 async function actualizarProducto(id, datos) {
 
-    const respuesta = await fetch(`${API_URL}${id}`, {
+    const respuesta = await fetchAutenticado(`${API_URL}${id}`, {
 
         method: "PUT",
 
@@ -286,7 +285,7 @@ async function eliminarProducto(id) {
 
     try {
 
-        const respuesta = await fetch(`${API_URL}${id}`, {
+        const respuesta = await fetchAutenticado(`${API_URL}${id}`, {
             method: "DELETE"
         });
 
@@ -457,15 +456,4 @@ botonMostrarTodos.addEventListener("click", () => {
     campoBuscarId.value = "";
 
     listarProductos();
-});
-
-
-// ============================================
-// CARGA INICIAL DE PRODUCTOS
-// ============================================
-
-document.addEventListener("DOMContentLoaded", () => {
-
-    listarProductos();
-
 });

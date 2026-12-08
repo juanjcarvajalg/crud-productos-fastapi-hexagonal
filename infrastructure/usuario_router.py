@@ -2,6 +2,7 @@
 import re
 
 from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi.security import OAuth2PasswordRequestForm
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from application.usuario_use_cases import UsuarioUseCases
@@ -117,6 +118,35 @@ def iniciar_sesion(
 ):
     token = uc.iniciar_sesion(
         email=datos.email,
+        password=datos.password
+    )
+
+    if token is None:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Credenciales incorrectas.",
+            headers={"WWW-Authenticate": "Bearer"}
+        )
+
+    return {
+        "access_token": token,
+        "token_type": "bearer"
+    }
+
+
+@usuario_router.post(
+    "/token",
+    response_model=TokenOutputDTO,
+    summary="Token para Swagger (OAuth2)"
+)
+def obtener_token(
+    datos: OAuth2PasswordRequestForm = Depends(),
+    uc: UsuarioUseCases = Depends(get_usuario_use_cases)
+):
+    """Permite autorizar Swagger UI con email y contraseña."""
+
+    token = uc.iniciar_sesion(
+        email=datos.username,
         password=datos.password
     )
 
